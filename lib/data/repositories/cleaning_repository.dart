@@ -1,4 +1,4 @@
-import '../models/cleaning_task.dart';
+import '../../models/cleaning_task.dart';
 
 abstract class CleaningRepository {
   // Mengambil semua jadwal kebersihan

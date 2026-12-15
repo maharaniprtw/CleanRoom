@@ -1,5 +1,5 @@
-import '../database/database_helper.dart';
-import '../models/cleaning_task.dart';
+import '../../resources/database_helper.dart';
+import '../../models/cleaning_task.dart';
 import 'cleaning_repository.dart';
 
 class CleaningRepositoryImpl implements CleaningRepository {

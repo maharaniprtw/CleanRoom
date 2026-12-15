@@ -1,4 +1,4 @@
-import '../models/cleaning_task.dart';
+import '../../models/cleaning_task.dart';
 import 'cleaning_repository.dart';
 
 class FakeCleaningRepository implements CleaningRepository {
