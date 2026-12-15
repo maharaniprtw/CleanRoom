@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/cleaning_task.dart';
 import 'task_form_screen.dart';
 import 'task_list_screen.dart';
 import '../viewmodels/cleaning_task_viewmodel.dart';
@@ -31,35 +32,28 @@ class DashboardScreen extends ConsumerWidget {
       ),
       body: tasksAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-
         error: (error, stackTrace) => Center(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, size: 48),
-                  const SizedBox(height: 12),
-                  Text(
-                    'Gagal memuat jadwal: $error',
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      ref
-                          .read(cleaningTaskViewModelProvider.notifier)
-                          .loadTasks();
-                    },
-                    child: const Text('Coba Lagi'),
-                  ),
-                ],
-              ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, size: 48),
+                const SizedBox(height: 12),
+                Text('Gagal memuat jadwal: $error'),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () {
+                    ref
+                        .read(cleaningTaskViewModelProvider.notifier)
+                        .loadTasks();
+                  },
+                  child: const Text('Coba Lagi'),
+                ),
+              ],
             ),
           ),
         ),
-
         data: (tasks) {
           final completed = tasks
               .where((task) => task.status == 'Selesai')
@@ -131,7 +125,43 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: Text(
                           '${task.area} • ${task.scheduledDate} • ${task.scheduledTime}',
                         ),
-                        trailing: Text(task.status),
+                        trailing: DropdownButton<String>(
+                          value: task.status,
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'Belum selesai',
+                              child: Text('Belum selesai'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Sedang dikerjakan',
+                              child: Text('Sedang dikerjakan'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Selesai',
+                              child: Text('Selesai'),
+                            ),
+                          ],
+                          onChanged: (newStatus) async {
+                            if (newStatus == null) return;
+
+                            final updatedTask = CleaningTask(
+                              id: task.id,
+                              activityName: task.activityName,
+                              area: task.area,
+                              description: task.description,
+                              scheduledDate: task.scheduledDate,
+                              scheduledTime: task.scheduledTime,
+                              status: newStatus,
+                              priority: task.priority,
+                              createdAt: task.createdAt,
+                            );
+
+                            await ref
+                                .read(cleaningTaskViewModelProvider.notifier)
+                                .updateTask(updatedTask);
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -140,7 +170,6 @@ class DashboardScreen extends ConsumerWidget {
           );
         },
       ),
-
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
