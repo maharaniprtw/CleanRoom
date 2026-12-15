@@ -1,0 +1,49 @@
+import 'package:sqflite/sqflite.dart';
+import 'package:path/path.dart';
+
+class DatabaseHelper {
+  // Membuat singleton
+  static final DatabaseHelper instance =
+      DatabaseHelper._init();
+
+  static Database? _database;
+
+  DatabaseHelper._init();
+
+  // Mengakses database
+  Future<Database> get database async {
+    if (_database != null) return _database!;
+
+    _database = await _initDB('cleanroom.db');
+    return _database!;
+  }
+
+  // Membuka database
+  Future<Database> _initDB(String fileName) async {
+    final dbPath = await getDatabasesPath();
+    final pathDB = join(dbPath, fileName);
+
+    return await openDatabase(
+      pathDB,
+      version: 1,
+      onCreate: _createDB,
+    );
+  }
+
+  // Membuat tabel
+  Future<void> _createDB(
+      Database db, int version) async {
+    await db.execute('''
+      CREATE TABLE cleaning_tasks (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        activity_name TEXT NOT NULL,
+        area TEXT NOT NULL,
+        description TEXT,
+        scheduled_date TEXT,
+        scheduled_time TEXT,
+        status TEXT,
+        created_at TEXT
+      )
+    ''');
+  }
+}
