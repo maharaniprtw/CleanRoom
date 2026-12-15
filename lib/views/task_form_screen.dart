@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/cleaning_task.dart';
 import '../viewmodels/cleaning_task_viewmodel.dart';
 
 class TaskFormScreen extends ConsumerStatefulWidget {
-  const TaskFormScreen({super.key});
+  final CleaningTask? task;
+
+  const TaskFormScreen({super.key, this.task});
 
   @override
   ConsumerState<TaskFormScreen> createState() => _TaskFormScreenState();
@@ -22,6 +25,24 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   String _priority = 'Sedang';
   bool _isSaving = false;
 
+  bool get _isEditing => widget.task != null;
+
+  @override
+  void initState() {
+    super.initState();
+
+    final task = widget.task;
+
+    if (task != null) {
+      _activityController.text = task.activityName;
+      _areaController.text = task.area;
+      _descriptionController.text = task.description;
+      _dateController.text = task.scheduledDate;
+      _timeController.text = task.scheduledTime;
+      _priority = task.priority;
+    }
+  }
+
   @override
   void dispose() {
     _activityController.dispose();
@@ -38,30 +59,55 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
     setState(() => _isSaving = true);
 
     try {
-      await ref
-          .read(cleaningTaskViewModelProvider.notifier)
-          .addTask(
-            activityName: _activityController.text,
-            area: _areaController.text,
-            description: _descriptionController.text,
-            scheduledDate: _dateController.text,
-            scheduledTime: _timeController.text,
-            priority: _priority,
-          );
+      if (_isEditing) {
+        final oldTask = widget.task!;
+
+        final updatedTask = CleaningTask(
+          id: oldTask.id,
+          activityName: _activityController.text.trim(),
+          area: _areaController.text.trim(),
+          description: _descriptionController.text.trim(),
+          scheduledDate: _dateController.text,
+          scheduledTime: _timeController.text,
+          status: oldTask.status,
+          priority: _priority,
+          createdAt: oldTask.createdAt,
+        );
+
+        await ref
+            .read(cleaningTaskViewModelProvider.notifier)
+            .updateTask(updatedTask);
+      } else {
+        await ref
+            .read(cleaningTaskViewModelProvider.notifier)
+            .addTask(
+              activityName: _activityController.text,
+              area: _areaController.text,
+              description: _descriptionController.text,
+              scheduledDate: _dateController.text,
+              scheduledTime: _timeController.text,
+              priority: _priority,
+            );
+      }
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Jadwal berhasil ditambahkan!')),
+        SnackBar(
+          content: Text(
+            _isEditing
+                ? 'Jadwal berhasil diperbarui!'
+                : 'Jadwal berhasil ditambahkan!',
+          ),
+        ),
       );
 
-      Navigator.pop(context);
+      Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Gagal menambahkan jadwal: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Gagal menyimpan jadwal: $e')));
     } finally {
       if (mounted) {
         setState(() => _isSaving = false);
@@ -72,7 +118,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Tambah Jadwal')),
+      appBar: AppBar(title: Text(_isEditing ? 'Edit Jadwal' : 'Tambah Jadwal')),
       body: Form(
         key: _formKey,
         child: ListView(
@@ -105,6 +151,7 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
               hint: 'HH:MM',
             ),
             const SizedBox(height: 12),
+
             DropdownButtonFormField<String>(
               initialValue: _priority,
               decoration: const InputDecoration(
@@ -123,12 +170,14 @@ class _TaskFormScreenState extends ConsumerState<TaskFormScreen> {
                 }
               },
             ),
+
             const SizedBox(height: 24),
+
             ElevatedButton(
               onPressed: _isSaving ? null : _saveTask,
               child: _isSaving
                   ? const CircularProgressIndicator()
-                  : const Text('Simpan Jadwal'),
+                  : Text(_isEditing ? 'Simpan Perubahan' : 'Simpan Jadwal'),
             ),
           ],
         ),

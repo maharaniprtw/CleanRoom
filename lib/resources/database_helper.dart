@@ -8,8 +8,6 @@ class DatabaseHelper {
 
   static Database? _database; //dibuat sebagai instance tunggal:
 
-
-
   DatabaseHelper._init();
 
   // Mengakses database
@@ -21,7 +19,8 @@ class DatabaseHelper {
   }
 
   // Membuka database
-  Future<Database> _initDB(String fileName) async { //membuka database dengan nama file yang diberikan
+  Future<Database> _initDB(String fileName) async {
+    //membuka database dengan nama file yang diberikan
     final dbPath = await getDatabasesPath(); //mendapatkan path database default untuk platform saat ini
     final pathDB = join(dbPath, fileName); //menggabungkan path database dengan nama file untuk mendapatkan path lengkap ke database
 
@@ -29,15 +28,19 @@ class DatabaseHelper {
       pathDB, //membuka database dengan path lengkap
       version: 2, //versi database, jika versi berubah, onUpgrade akan dipanggil
       onCreate: _createDB, //memanggil _createDB saat database dibuat untuk pertama kali
-     //Ketika database baru terbentuk, sqflite memanggil _createDB(db, 2). Nilai 2 berasal dari 
-     //parameter version, sedangkan db adalah koneksi yang dapat digunakan untuk membuat tabel.
+      //Ketika database baru terbentuk, sqflite memanggil _createDB(db, 2). Nilai 2 berasal dari
+      //parameter version, sedangkan db adalah koneksi yang dapat digunakan untuk membuat tabel.
     );
   }
 
   // Membuat tabel
-  Future<void> _createDB( //membuat tabel di database
-      Database db, int version) async {  //menerima objek Database dan versi database sebagai parameter
-    await db.execute(''' //menjalankan perintah SQL untuk membuat tabel
+  Future<void> _createDB(
+    //membuat tabel di database
+    Database db,
+    int version,
+  ) async {
+    //menerima objek Database dan versi database sebagai parameter
+    await db.execute('''
       CREATE TABLE cleaning_tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         activity_name TEXT NOT NULL,

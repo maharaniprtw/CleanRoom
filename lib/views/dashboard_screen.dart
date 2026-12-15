@@ -2,9 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'task_form_screen.dart';
-
 import 'task_list_screen.dart';
-
 import '../viewmodels/cleaning_task_viewmodel.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -33,28 +31,35 @@ class DashboardScreen extends ConsumerWidget {
       ),
       body: tasksAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
+
         error: (error, stackTrace) => Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 48),
-                const SizedBox(height: 12),
-                Text('Gagal memuat jadwal: $error'),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () {
-                    ref
-                        .read(cleaningTaskViewModelProvider.notifier)
-                        .loadTasks();
-                  },
-                  child: const Text('Coba Lagi'),
-                ),
-              ],
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 48),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Gagal memuat jadwal: $error',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  ElevatedButton(
+                    onPressed: () {
+                      ref
+                          .read(cleaningTaskViewModelProvider.notifier)
+                          .loadTasks();
+                    },
+                    child: const Text('Coba Lagi'),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
+
         data: (tasks) {
           final completed = tasks
               .where((task) => task.status == 'Selesai')
@@ -135,6 +140,7 @@ class DashboardScreen extends ConsumerWidget {
           );
         },
       ),
+
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
