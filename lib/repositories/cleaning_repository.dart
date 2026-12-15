@@ -1,4 +1,3 @@
-
 import '../models/cleaning_task.dart';
 
 abstract class CleaningRepository {

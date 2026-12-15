@@ -20,7 +20,9 @@ class CleaningRepositoryImpl implements CleaningRepository {
       orderBy: 'scheduled_date ASC',
     );
 
-    return result.map((map) => CleaningTask.fromMap(map)).toList();
+    return result
+        .map((map) => CleaningTask.fromMap(map))
+        .toList();
   }
 
   // CREATE: Menambahkan jadwal

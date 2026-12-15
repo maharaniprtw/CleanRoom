@@ -1,4 +1,3 @@
-
 class CleaningTask {
   final int? id;
   final String activityName;
@@ -7,6 +6,7 @@ class CleaningTask {
   final String scheduledDate;
   final String scheduledTime;
   final String status;
+  final String priority;
   final String createdAt;
 
   CleaningTask({
@@ -17,6 +17,7 @@ class CleaningTask {
     required this.scheduledDate,
     required this.scheduledTime,
     required this.status,
+    required this.priority,
     required this.createdAt,
   });
 
@@ -30,6 +31,7 @@ class CleaningTask {
       'scheduled_date': scheduledDate,
       'scheduled_time': scheduledTime,
       'status': status,
+      'priority': priority,
       'created_at': createdAt,
     };
   }
@@ -44,6 +46,7 @@ class CleaningTask {
       scheduledDate: map['scheduled_date'] ?? '',
       scheduledTime: map['scheduled_time'] ?? '',
       status: map['status'] ?? 'Belum selesai',
+      priority: map['priority'] ?? 'Sedang',
       createdAt: map['created_at'] ?? '',
     );
   }

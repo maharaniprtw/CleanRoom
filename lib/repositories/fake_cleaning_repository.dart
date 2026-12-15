@@ -1,4 +1,3 @@
-
 import '../models/cleaning_task.dart';
 import 'cleaning_repository.dart';
 
@@ -12,8 +11,10 @@ class FakeCleaningRepository implements CleaningRepository {
       scheduledDate: '2026-12-15',
       scheduledTime: '08:00',
       status: 'Belum selesai',
+      priority: 'Tinggi',
       createdAt: DateTime.now().toIso8601String(),
     ),
+    
     CleaningTask(
       id: 2,
       activityName: 'Mengepel lantai',
@@ -22,6 +23,7 @@ class FakeCleaningRepository implements CleaningRepository {
       scheduledDate: '2026-12-16',
       scheduledTime: '09:00',
       status: 'Selesai',
+      priority: 'Sedang',
       createdAt: DateTime.now().toIso8601String(),
     ),
   ];
@@ -47,6 +49,7 @@ class FakeCleaningRepository implements CleaningRepository {
       scheduledDate: task.scheduledDate,
       scheduledTime: task.scheduledTime,
       status: task.status,
+      priority: task.priority,
       createdAt: task.createdAt,
     );
 

@@ -25,7 +25,7 @@ class DatabaseHelper {
 
     return await openDatabase(
       pathDB,
-      version: 1,
+      version: 2,
       onCreate: _createDB,
     );
   }
@@ -42,6 +42,7 @@ class DatabaseHelper {
         scheduled_date TEXT,
         scheduled_time TEXT,
         status TEXT,
+        priority TEXT DEFAULT 'Sedang',
         created_at TEXT
       )
     ''');
