@@ -1,45 +1,40 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 class DatabaseHelper {
   // Membuat singleton (aplikasi hanya menggunakan satu objek dari mana pun file diakses)
-  static final DatabaseHelper instance = //dibuat sebagai instance tunggal:
-      DatabaseHelper._init(); //konstruktor privat dan tidak dapat diakses dari luar kelas
+  static final DatabaseHelper instance = DatabaseHelper._init();
 
-  static Database? _database; //dibuat sebagai instance tunggal:
+  static Database? _database;
 
   DatabaseHelper._init();
 
   // Mengakses database
   Future<Database> get database async {
-    if (_database != null) return _database!; //Jika _database sudah berisi koneksi, langsung mengembalikannya.
+    if (_database != null) return _database!;
 
-    _database = await _initDB('cleanroom.db'); //jika belum, _initDB dipanggil
+    // Inisialisasi database khusus Flutter Web
+    if (kIsWeb) {
+      databaseFactory = databaseFactoryFfiWeb;
+    }
+
+    _database = await _initDB('cleanroom.db');
     return _database!;
   }
 
   // Membuka database
   Future<Database> _initDB(String fileName) async {
-    //membuka database dengan nama file yang diberikan
-    final dbPath = await getDatabasesPath(); //mendapatkan path database default untuk platform saat ini
-    final pathDB = join(dbPath, fileName); //menggabungkan path database dengan nama file untuk mendapatkan path lengkap ke database
+    // Membuka database dengan nama file yang diberikan
+    final dbPath = await getDatabasesPath();
+    final pathDB = join(dbPath, fileName);
 
-    return await openDatabase(
-      pathDB, //membuka database dengan path lengkap
-      version: 2, //versi database, jika versi berubah, onUpgrade akan dipanggil
-      onCreate: _createDB, //memanggil _createDB saat database dibuat untuk pertama kali
-      //Ketika database baru terbentuk, sqflite memanggil _createDB(db, 2). Nilai 2 berasal dari
-      //parameter version, sedangkan db adalah koneksi yang dapat digunakan untuk membuat tabel.
-    );
+    return await openDatabase(pathDB, version: 2, onCreate: _createDB);
   }
 
   // Membuat tabel
-  Future<void> _createDB(
-    //membuat tabel di database
-    Database db,
-    int version,
-  ) async {
-    //menerima objek Database dan versi database sebagai parameter
+  Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE cleaning_tasks (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
