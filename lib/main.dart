@@ -48,5 +48,5 @@ localizationsDelegates: const [
     );
   }
 }
-}
+
 
