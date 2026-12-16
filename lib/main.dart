@@ -30,20 +30,15 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'CleanRoom',
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2E8B72),
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E8B72)),
         useMaterial3: true,
       ),
-localizationsDelegates: const [
-  flutter_localizations.GlobalWidgetsLocalizations.delegate,
-  flutter_localizations.GlobalMaterialLocalizations.delegate,
-  flutter_localizations.GlobalCupertinoLocalizations.delegate,
-],
-      supportedLocales: const [
-        Locale('id'),
-        Locale('en'),
+      localizationsDelegates: const [
+        flutter_localizations.GlobalWidgetsLocalizations.delegate,
+        flutter_localizations.GlobalMaterialLocalizations.delegate,
+        flutter_localizations.GlobalCupertinoLocalizations.delegate,
       ],
+      supportedLocales: const [Locale('id'), Locale('en')],
       home: const DashboardScreen(),
     );
   }

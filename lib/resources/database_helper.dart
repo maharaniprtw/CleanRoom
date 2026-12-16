@@ -5,7 +5,7 @@ import 'package:path/path.dart';
 import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 class DatabaseHelper {
-  // Membuat singleton
+  // Membuat singleton (aplikasi hanya menggunakan satu objek dari mana pun file diakses)
   static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
@@ -27,14 +27,11 @@ class DatabaseHelper {
 
   // Membuka database
   Future<Database> _initDB(String fileName) async {
+    // Membuka database dengan nama file yang diberikan
     final dbPath = await getDatabasesPath();
     final pathDB = join(dbPath, fileName);
 
-    return await openDatabase(
-      pathDB,
-      version: 2,
-      onCreate: _createDB,
-    );
+    return await openDatabase(pathDB, version: 2, onCreate: _createDB);
   }
 
   // Membuat tabel

@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../models/cleaning_task.dart';
 import 'task_form_screen.dart';
-
 import 'task_list_screen.dart';
-
 import '../viewmodels/cleaning_task_viewmodel.dart';
 
 class DashboardScreen extends ConsumerWidget {
@@ -126,7 +125,43 @@ class DashboardScreen extends ConsumerWidget {
                         subtitle: Text(
                           '${task.area} • ${task.scheduledDate} • ${task.scheduledTime}',
                         ),
-                        trailing: Text(task.status),
+                        trailing: DropdownButton<String>(
+                          value: task.status,
+                          underline: const SizedBox(),
+                          items: const [
+                            DropdownMenuItem(
+                              value: 'Belum selesai',
+                              child: Text('Belum selesai'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Sedang dikerjakan',
+                              child: Text('Sedang dikerjakan'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Selesai',
+                              child: Text('Selesai'),
+                            ),
+                          ],
+                          onChanged: (newStatus) async {
+                            if (newStatus == null) return;
+
+                            final updatedTask = CleaningTask(
+                              id: task.id,
+                              activityName: task.activityName,
+                              area: task.area,
+                              description: task.description,
+                              scheduledDate: task.scheduledDate,
+                              scheduledTime: task.scheduledTime,
+                              status: newStatus,
+                              priority: task.priority,
+                              createdAt: task.createdAt,
+                            );
+
+                            await ref
+                                .read(cleaningTaskViewModelProvider.notifier)
+                                .updateTask(updatedTask);
+                          },
+                        ),
                       ),
                     ),
                   ),
