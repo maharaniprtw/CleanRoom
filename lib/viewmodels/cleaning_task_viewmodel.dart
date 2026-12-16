@@ -1,12 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';   //mwngwlola state aplikasi 
 
-import '../models/cleaning_task.dart';
-import '../data/repositories/cleaning_repository.dart';
-import '../data/repositories/cleaning_repository_impl.dart';
+import '../models/cleaning_task.dart';                    //model jadwal kebersihan 
+import '../data/repositories/cleaning_repository.dart';    //abstrack class repository 
+import '../data/repositories/cleaning_repository_impl.dart';   //implementasi repository
 
 // Menyediakan repository untuk digunakan oleh ViewModel.
 final cleaningRepositoryProvider = Provider<CleaningRepository>((ref) {
-  return CleaningRepositoryImpl();
+  return CleaningRepositoryImpl();                     //mmeenyiapkan sumber akses data untuk ViewModel.
 });
 
 // Menyediakan ViewModel dengan state AsyncValue.
