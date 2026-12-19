@@ -4,37 +4,40 @@ import '../models/cleaning_task.dart';                    //model jadwal kebersi
 import '../data/repositories/cleaning_repository.dart';    //abstrack class repository 
 import '../data/repositories/cleaning_repository_impl.dart';   //implementasi repository
 
-// Menyediakan repository untuk digunakan oleh ViewModel.
-final cleaningRepositoryProvider = Provider<CleaningRepository>((ref) {
-  return CleaningRepositoryImpl();                     //mmeenyiapkan sumber akses data untuk ViewModel.
+// Menyediakan repository untuk digunakan oleh ViewModel.   //ropisotory untuk mengelola state dan menyediakan dependency seperti Repository dan ViewModel.
+final cleaningRepositoryProvider = 
+Provider<CleaningRepository>((ref) {
+  return CleaningRepositoryImpl();                 //mmeenyiapkan sumber akses data untuk ViewModel.
 });
 
-// Menyediakan ViewModel dengan state AsyncValue.
-final cleaningTaskViewModelProvider =
-    AsyncNotifierProvider<CleaningTaskViewModel, List<CleaningTask>>(
+// Menyediakan ViewModel menggunakan riverpood, state AsyncValue, datanya cleaningtask
+final cleaningTaskViewModelProvider =               
+    AsyncNotifierProvider<CleaningTaskViewModel,             //asyncvalue Mewakili kondisi asynchronous seperti loading, data berhasil, dan error.
+    List<CleaningTask>>(          //data 
   CleaningTaskViewModel.new,
 );
 
 class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
+  //variabel untuk mneyimpan repository 
   late CleaningRepository _repository;
 
-  // Dipanggil pertama kali untuk mengambil data jadwal.
+  // Dipanggil pertama saat view model di buat 
   @override
-  Future<List<CleaningTask>> build() async {
-    _repository = ref.watch(cleaningRepositoryProvider);
-    return _repository.getTasks();
+  Future<List<CleaningTask>> build() async {     
+    _repository = ref.watch(cleaningRepositoryProvider);  //mengambil repository dari provider
+    return _repository.getTasks();                        //minta data jadwal dari repository
   }
 
-  // Mengambil ulang seluruh data jadwal.
-  Future<void> loadTasks() async {
-    state = const AsyncLoading();
-
+  
+  Future<void> loadTasks() async {          //mengambil ulang data jadwal. Saat proses berlangsung, state menjadi loading. 
+    state = const AsyncLoading();            //proses, berlangsung state menjadi loading
+                                             //Jika berhasil, data diperbarui. Jika gagal, state menyimpan error.
     state = await AsyncValue.guard(
       () => _repository.getTasks(),
     );
   }
 
-  // Memeriksa input sebelum jadwal ditambahkan atau diperbarui.
+  // Memeriksa input validasi sebelum jadwal ditambahkan atau diperbarui.
   String? validateTask({
     required String activityName,
     required String area,
@@ -53,13 +56,13 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
       return 'Waktu pelaksanaan wajib diisi.';
     }
 
-    final date = DateTime.tryParse(scheduledDate);
-
+    final date = DateTime.tryParse(scheduledDate);   //DateTime digunakan untuk mengolah tanggal dan waktu. //final= variabel hanya bisa diberi nilai satu kali.
+                                                    //tryParse() mencoba mengubah teks menjadi format tanggal.
     if (date == null) {
       return 'Format tanggal tidak valid.';
     }
 
-    final today = DateTime.now();
+    final today = DateTime.now();                    //Mengambil tanggal dan waktu saat ini dari perangkat.
     final selectedDate = DateTime(date.year, date.month, date.day);
     final currentDate = DateTime(today.year, today.month, today.day);
 
@@ -71,7 +74,7 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
   }
 
   // Menambahkan jadwal kebersihan.
-  Future<void> addTask({
+  Future<void> addTask({                     //"Fungsi addTask bertanggung jawab mengatur proses penambahan jadwal, mulai dari validasi sampai memperbarui daftar data."
     required String activityName,
     required String area,
     String description = '',
@@ -80,7 +83,7 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
     String status = 'Belum selesai',
     String priority = 'Sedang',
   }) async {
-    final error = validateTask(
+    final error = validateTask(                
       activityName: activityName,
       area: area,
       scheduledDate: scheduledDate,
@@ -88,10 +91,10 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
     );
 
     if (error != null) {
-      throw ArgumentError(error);
-    }
+      throw ArgumentError(error);   //// Jika validasi gagal, mengembalikan ArgumentError.
+    }                                     // Jika valid, membuat objek CleaningTask
 
-    final task = CleaningTask(
+    final task = CleaningTask(          
       activityName: activityName.trim(),
       area: area.trim(),
       description: description.trim(),
@@ -103,7 +106,7 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
     );
 
     try {
-      await _repository.addTask(task);
+      await _repository.addTask(task);         //setelah jadi object   ViewModel memanggil _repository.addTask(task).
       await loadTasks();
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
@@ -112,8 +115,8 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
   }
 
   // Memperbarui jadwal kebersihan.
-  Future<void> updateTask(CleaningTask task) async {
-    final error = validateTask(
+  Future<void> updateTask(CleaningTask task) async {     //updateTask() memperbarui jadwal berdasarkan objek CleaningTask.
+    final error = validateTask(                           
       activityName: task.activityName,
       area: task.area,
       scheduledDate: task.scheduledDate,
@@ -126,7 +129,7 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
 
     try {
       await _repository.updateTask(task);
-      await loadTasks();
+      await loadTasks();               //memanggil loadTasks() agar daftar jadwal diperbarui. 
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
       rethrow;
@@ -134,7 +137,7 @@ class CleaningTaskViewModel extends AsyncNotifier<List<CleaningTask>> {
   }
 
   // Menghapus jadwal berdasarkan ID.
-  Future<void> deleteTask(int id) async {
+  Future<void> deleteTask(int id) async {         //deleteTask() menghapus jadwal berdasarkan ID.
     try {
       await _repository.deleteTask(id);
       await loadTasks();

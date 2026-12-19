@@ -1,6 +1,6 @@
 import '../../models/cleaning_task.dart';
 import 'cleaning_repository.dart';
-
+                                                              //fakeAgar logika ViewModel dapat diuji tanpa bergantung pada database asli.
 class FakeCleaningRepository implements CleaningRepository {
   final List<CleaningTask> _tasks = [
     CleaningTask(
