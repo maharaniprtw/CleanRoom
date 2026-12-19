@@ -1,4 +1,4 @@
-ini untuk reasdme.md nya # CleanRoom
+# CleanRoom
 
 ## 1. Deskripsi Aplikasi
 
@@ -6,10 +6,10 @@ CleanRoom merupakan aplikasi berbasis Flutter yang digunakan untuk membantu peng
 
 ## 2. Anggota Kelompok dan Pembagian Peran
 
-
- 1.  MAHARANI MUTYA EKA PRATIWI, anggota 1, Model, Database, Repository, dan CRUD 
- 2.  ZAKIYYAH MAULIDANA SALSABIL , anggota 2, ViewModel dan State Management 
- 3.  INDRA NOVITA ARTIKA DEVI, anggota 3, UI, Halaman Aplikasi, dan Widget 
+| No. |         Nama Anggota         |   Peran   |           Tanggung Jawab              |
+| 1.  | [Maharani Mutya Eka Pratiwi] | Anggota 1 | Model, Database, Repository, dan CRUD |
+| 2.  | [Zakiyya Maulidana Salsabil] | Anggota 2 |    ViewModel dan State Management     |
+| 3.  | [Indra Novita Artika Devi]   | Anggota 3 |   UI, Halaman Aplikasi, dan Widget    |
 
 ## 3. Teknologi yang Digunakan
 
@@ -81,19 +81,38 @@ flutter analyze
 
 ## 7. Screenshot Aplikasi
 
-Tambahkan screenshot tampilan aplikasi CleanRoom pada bagian ini.
+
+## 7. Screenshot Aplikasi
 
 ### Halaman Dashboard
-[Masukkan screenshot dashboard]
+![Dashboard](<lib/Screenshot/gambar1 tampilan.png>)
 
-### Halaman Tambah Kegiatan
-[Masukkan screenshot form tambah kegiatan]
-
-### Halaman Daftar Kegiatan
-[Masukkan screenshot daftar kegiatan]
+### Halaman Tambah Jadwal
+![Tambah Jadwal](<lib/Screenshot/gambar2 tambah jadwal.png>)
 
 ### Halaman Detail Kegiatan
-[Masukkan screenshot detail kegiatan]
+![Detail Kegiatan](lib/Screenshot/gambar3.png)
+
+### Halaman Validasi
+![Validasi](<lib/Screenshot/gambar4 validasi .png>)
+
+### Ubah Status
+![Ubah Status](lib/Screenshot/gambar5.png)
+
+### Halaman Daftar Jadwal
+![Daftar Jadwal](<lib/Screenshot/gambar6 daftar jadwal.png>)
+
+### Detail Jadwal
+![Detail Jadwal](lib/Screenshot/gambar7.png)
+
+### Edit Jadwal
+![Edit Jadwal](lib/Screenshot/gambar8.png)
+
+### Hapus Jadwal
+![Hapus Jadwal](lib/Screenshot/gambar9.png)
+
+### Lanjutan Screenshot 7
+![Lanjutan Screenshot 7](<lib/Screenshot/lanjutan gambar7.png>)
 
 ## 8. Fitur Aplikasi
 
